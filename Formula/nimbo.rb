@@ -7,23 +7,23 @@ class Nimbo < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/7sStudio/nimbo/releases/download/v0.2.0/nimbo-0.2.0-darwin-arm64.tar.gz"
-      sha256 "d24b211ab3639744312a96e8706c8199724f620f8ab32bf6bb1f42875d07a8c9"
+      url "https://github.com/7sStudio/nimbo/releases/download/v0.3.0/nimbo-0.3.0-darwin-arm64.tar.gz"
+      sha256 "2cfdf99d5d20b2044a8521143c7961c1c8d1680640dec3b5dfd037fd6721359b"
     end
     on_intel do
-      url "https://github.com/7sStudio/nimbo/releases/download/v0.2.0/nimbo-0.2.0-darwin-x64.tar.gz"
-      sha256 "f78dd7d536bff40987639fce30d276d4864298b04085823b3596063d3cf5c8f7"
+      url "https://github.com/7sStudio/nimbo/releases/download/v0.3.0/nimbo-0.3.0-darwin-x64.tar.gz"
+      sha256 "631ab6921b186d858dfdd1241d0c0d812e9839270654ac9fce9000066ab83f16"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/7sStudio/nimbo/releases/download/v0.2.0/nimbo-0.2.0-linux-arm64.tar.gz"
-      sha256 "5f282fb2c18eff2199dd9fba9d8652b0643102a02781ec209daafd082843dce3"
+      url "https://github.com/7sStudio/nimbo/releases/download/v0.3.0/nimbo-0.3.0-linux-arm64.tar.gz"
+      sha256 "e1433a75f50c0b942bb86516362e6e525018b64bdd215319bdef703dafa5dcd5"
     end
     on_intel do
-      url "https://github.com/7sStudio/nimbo/releases/download/v0.2.0/nimbo-0.2.0-linux-x64.tar.gz"
-      sha256 "3d2ad32cfed14c9777d2c26f50dec67f5d1a7a7a4a46f4c97cceefae2f6617ec"
+      url "https://github.com/7sStudio/nimbo/releases/download/v0.3.0/nimbo-0.3.0-linux-x64.tar.gz"
+      sha256 "5dfdda7cb756278ce4281329f3636a0b89e2a541fab9f499f4d34c29e85f7354"
     end
   end
 
