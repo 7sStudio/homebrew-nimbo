@@ -1,6 +1,7 @@
 # A safety net: nimbo's own release workflow pushes the formula here when a release is published. Once a day, and on
 # demand, this checks Formula/nimbo.rb is at nimbo's latest release and repairs it if a push was missed. The formula is
-# the one attached to the release, taken only if it matches the release's SHA256SUMS.
+# the one attached to the release, taken only if the release's signed manifest.json pins it: the signature is checked
+# with nimbo's own tool and the keys nimbo's main branch trusts.
 name: update
 
 on:
@@ -20,6 +21,15 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: 7sStudio/nimbo
+          path: nimbo
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.14.0
+          package-manager-cache: false
       - name: Formula of the latest release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -28,8 +38,9 @@ jobs:
           tag=$(gh api repos/7sStudio/nimbo/releases/latest --jq .tag_name)
           case "$tag" in v[0-9]*.[0-9]*.[0-9]*) ;; *) echo "unexpected tag: $tag" >&2; exit 1 ;; esac
           mkdir -p "$RUNNER_TEMP/release"
-          gh release download "$tag" --repo 7sStudio/nimbo --pattern nimbo.rb --pattern SHA256SUMS --dir "$RUNNER_TEMP/release"
-          (cd "$RUNNER_TEMP/release" && grep -E '  nimbo\.rb$' SHA256SUMS | sha256sum --check --strict -)
+          gh release download "$tag" --repo 7sStudio/nimbo --pattern nimbo.rb --pattern manifest.json --pattern manifest.json.sig --dir "$RUNNER_TEMP/release"
+          node nimbo/tools/release/sign.mjs verify "$RUNNER_TEMP/release"
+          rm -rf nimbo
           grep -q "releases/download/${tag}/" "$RUNNER_TEMP/release/nimbo.rb"
           ruby -c "$RUNNER_TEMP/release/nimbo.rb"
           cp "$RUNNER_TEMP/release/nimbo.rb" Formula/nimbo.rb
