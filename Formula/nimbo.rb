@@ -1,8 +1,8 @@
 class Nimbo < Formula
   desc "Local full-stack JavaScript & TypeScript notebook with Live Agent, SQL, and App Mode"
   homepage "https://github.com/7sStudio/nimbo"
-  url "https://github.com/7sStudio/nimbo/releases/download/v0.5.2/nimbo-0.5.2.tgz"
-  sha256 "579916709b064dd5f9113fdf22584cf7493c468d43c8c64fbb16e5e273c23bd4"
+  url "https://github.com/7sStudio/nimbo/releases/download/v0.6.0/nimbo-0.6.0.tgz"
+  sha256 "b06fc19d7e38797134f8893360d680728c658cc55254c055765dc6a51dedbde1"
   license "Apache-2.0"
 
   depends_on "node"
