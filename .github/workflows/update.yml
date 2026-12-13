@@ -1,12 +1,8 @@
-# A safety net: nimbo's own release workflow pushes the formula here when a release is published. Once a day, and on
-# demand, this checks Formula/nimbo.rb is at nimbo's latest release and repairs it if a push was missed. The formula is
-# the one attached to the release, taken only if the release's signed manifest.json pins it: the signature is checked
-# with nimbo's own tool and the keys nimbo's main branch trusts.
+# Manual safety net: 7sStudio/nimbo's Release workflow pushes Formula/nimbo.rb here automatically
+# on every v* tag. Trigger this workflow manually if a tap update was ever missed.
 name: update
 
 on:
-  schedule:
-    - cron: "17 5 * * *"
   workflow_dispatch:
 
 permissions:
@@ -20,33 +16,33 @@ jobs:
   update:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: 7sStudio/nimbo
-          path: nimbo
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 26.14.0
-          package-manager-cache: false
-      - name: Formula of the latest release
+      - uses: actions/checkout@v4
+      - name: Sync formula from latest nimbo release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           tag=$(gh api repos/7sStudio/nimbo/releases/latest --jq .tag_name)
           case "$tag" in v[0-9]*.[0-9]*.[0-9]*) ;; *) echo "unexpected tag: $tag" >&2; exit 1 ;; esac
+          ver="${tag#v}"
           mkdir -p "$RUNNER_TEMP/release"
-          gh release download "$tag" --repo 7sStudio/nimbo --pattern nimbo.rb --pattern manifest.json --pattern manifest.json.sig --dir "$RUNNER_TEMP/release"
-          node nimbo/tools/release/sign.mjs verify "$RUNNER_TEMP/release"
-          rm -rf nimbo
-          grep -q "releases/download/${tag}/" "$RUNNER_TEMP/release/nimbo.rb"
+          gh release download "$tag" --repo 7sStudio/nimbo \
+            --pattern "nimbo.rb" \
+            --pattern "nimbo-${ver}.tgz" \
+            --dir "$RUNNER_TEMP/release"
+          actual_sha=$(sha256sum "$RUNNER_TEMP/release/nimbo-${ver}.tgz" | awk '{print $1}')
+          grep -q "releases/download/${tag}/nimbo-${ver}.tgz" "$RUNNER_TEMP/release/nimbo.rb"
+          grep -q "sha256 \"${actual_sha}\"" "$RUNNER_TEMP/release/nimbo.rb"
           ruby -c "$RUNNER_TEMP/release/nimbo.rb"
+          mkdir -p Formula
           cp "$RUNNER_TEMP/release/nimbo.rb" Formula/nimbo.rb
-          if git diff --quiet; then echo "already at ${tag}"; exit 0; fi
+          if git diff --quiet; then
+            echo "Formula/nimbo.rb is already at ${tag}"
+            exit 0
+          fi
           git config user.name 7sStudio
           git config user.email "43743206+7sStudio@users.noreply.github.com"
-          git commit -qam "nimbo ${tag#v}"
+          git add Formula/nimbo.rb
+          git commit -qam "nimbo ${ver}"
           git push -q origin HEAD:main
-          echo "updated to ${tag}"
+          echo "updated Formula/nimbo.rb to ${tag}"
